@@ -84,7 +84,7 @@ checking the original PDF.
 From the project root, generate a fresh extraction preview:
 
 ```bash
-uv run python -m ragsale.rag.ocr "path/to/copper pipe.pdf" \
+uv run python -m agentic_rag.rag.ocr "path/to/copper pipe.pdf" \
   --output output/extraction/copper-pipe.json
 ```
 
