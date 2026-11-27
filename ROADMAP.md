@@ -10,17 +10,26 @@ Work happens on two PCs. Pull before starting and push after each update to
 this file, so the other PC sees where things stand.
 
 - **Phase:** 1 – Embedding model and config (in progress)
-- **In progress:** nothing yet. Embedding model decided: keep F2LLM for now.
-- **Next step:** move settings to environment variables and add
-  `.env.example`
-- **Blockers / notes:** the other PC needs `uv sync` after pulling (packages
-  were removed and the package was renamed).
+- **In progress:** Groq as the agent model. Code is ready; waiting for a Groq
+  API key in `.env` on the Windows PC to test it.
+- **Next step:** test the agent with Groq, then move settings to environment
+  variables and add `.env.example`
+- **Blockers / notes:** run `uv sync` after pulling (`langchain-groq` and
+  `python-dotenv` were added). The Windows PC has no Ollama models yet (the
+  download stalled), so it tests the agent through Groq.
 
 ## Progress log
 
 Newest first. One entry per piece of work: date, PC, what changed, what is
 left.
 
+- **2026-11-28 (PC: DESKTOP-3EVBTDR Windows)** – Added Groq for the agent:
+  `langchain-groq`, and `python-dotenv` so `.env` is loaded on start
+  (`agentic_rag/__init__.py`). Set `AGENT_MODEL=groq:openai/gpt-oss-120b`
+  and `GROQ_API_KEY` in `.env`. Removed real customer names
+  and home paths from tests, evaluation docs and a comment, and "RagSale" from
+  the README. Earlier commits still contain them. Left: test the agent with a
+  real Groq key.
 - **2026-11-04 (PC: pui117 Linux)** – Decided to keep F2LLM for now (best
   quality, no re-embedding). Hosted APIs to be benchmarked in Phase 6, before
   moving to the cloud. See Open decisions.
@@ -267,8 +276,12 @@ Done when: it works from a phone, and only you can use it.
   2 s per chunk on CPU (Phase 4 must ingest only abstracts or best chunks
   during a question) and about 4 GB of RAM (rules out cheap hosting).
   Revisit in Phase 6 with a hosted API benchmark.
-- **LLM provider:** Ollama for development; for the cloud, one hosted provider
-  with a free tier and tool calling. `AGENT_MODEL` switches between them.
+- **LLM provider:** Groq for the hosted model (decided 2026-11-28), starting
+  with `openai/gpt-oss-120b`. Why: free tier (reported about 1,000 requests
+  and 200,000 tokens a day; at most 7 model calls per question), tool calling,
+  fast, and a LangChain package. Watch the tokens-per-minute limit, since every
+  call sends the excerpts. Ollama stays an option for local development.
+  `AGENT_MODEL` switches between them.
 - **Budget:** start on free tiers.
 - **Language:** English and Thai. The base already supports Thai (including a
   keyword fallback for Thai queries), so keep it working in every phase.

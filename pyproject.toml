@@ -17,6 +17,8 @@ dependencies = [
     "uvicorn[standard]>=0.52.4",
     "pdfplumber>=0.11.10",
     "langchain-ollama>=1.1.0",
+    "langchain-groq>=1.2.1",
+    "python-dotenv>=1.2.3",
 ]
 
 [build-system]

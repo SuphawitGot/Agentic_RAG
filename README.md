@@ -3,26 +3,25 @@
 An AI agent that answers questions about English and Thai PDF reports by
 deciding for itself how to search them.
 
-This project starts from **RagSale**, a local RAG web app for sales and
-industrial-inspection PDFs. RagSale already does the hard groundwork: PDF and
-OCR extraction, chunking, embeddings, a Chroma vector store, hybrid retrieval,
-and cited answers. In the copy here, every question goes through the same fixed
-steps that the code decides in advance.
+This project builds on an earlier local RAG web app I wrote for PDF reports.
+That baseline already does the hard groundwork: PDF and OCR extraction,
+chunking, embeddings, a Chroma vector store, hybrid retrieval, and cited
+answers. In the baseline, every question goes through the same fixed steps that
+the code decides in advance.
 
 The goal here is to turn those building blocks into tools that an LLM agent
 can choose, combine and repeat until it has enough evidence to answer.
 
 > **Status:** early. The first agent is in [`src/agentic_rag/agent/`](src/agentic_rag/agent/):
-> RagSale's hand-written agent loop rebuilt with LangGraph, to learn the
+> the baseline's hand-written agent loop rebuilt with LangGraph, to learn the
 > framework. It searches the uploaded PDFs only; web search is not built yet.
-> The default chat still uses the RagSale pipeline (the Python package is
-> `agentic_rag`). Everything from
-> [Current baseline](#current-baseline-inherited-from-ragsale) down documents
+> The default chat still uses the baseline pipeline. Everything from
+> [Current baseline](#current-baseline) down documents
 > that pipeline.
 
 ## From pipeline to agent
 
-| | RagSale (baseline) | Agentic RAG (goal) |
+| | Baseline pipeline | Agentic RAG (goal) |
 |---|---|---|
 | Who decides the steps | The code: detect project → retrieve → answer | The agent plans and picks tools for each question |
 | Searches per question | One retrieval pass | As many as needed: rephrase, narrow, broaden, retry |
@@ -34,7 +33,7 @@ can choose, combine and repeat until it has enough evidence to answer.
 
 ## LangGraph agent
 
-RagSale's own agent is a hand-written Python loop: ask the model for one JSON
+The baseline's own agent is a hand-written Python loop: ask the model for one JSON
 decision, run the tool it names, repeat. [`agent/graph.py`](src/agentic_rag/agent/graph.py)
 builds the same loop as a LangGraph graph, so the two can be compared side by side.
 
@@ -46,7 +45,7 @@ START -> agent --+-- search tool calls ----> tools -----------> agent
                  +-- budget or time used up ------------------> END
 ```
 
-| Hand-written loop (RagSale) | LangGraph version |
+| Hand-written loop (baseline) | LangGraph version |
 |---|---|
 | `for step in range(...)` loop | Graph: nodes `agent`, `tools`, `finish`, `remind`, joined by edges |
 | Local variables (`records`, `events`, `tool_count`) | `AgentState`, a typed dict every node reads and updates |
@@ -56,12 +55,12 @@ START -> agent --+-- search tool calls ----> tools -----------> agent
 | Schema `enum` limits the allowed actions | `agent` node offers only the tools allowed now (search first; finish only when the budget is used) |
 | Direct HTTP call to Ollama | `init_chat_model`, so any provider works by changing `AGENT_MODEL` |
 
-These rules stay in Python, as in RagSale: 4 searches, 7 model calls and 180
+These rules stay in Python, as in the baseline: 4 searches, 7 model calls and 180
 seconds per question; repeated searches are blocked; selected projects are a
 hard scope; and `verify_claims()` drops any claim whose quote is not in the
 cited excerpt or whose numbers are not in the quote.
 
-The routing that runs before RagSale's loop (question classification,
+The routing that runs before the baseline's loop (question classification,
 "which projects" discovery, comparisons and reports) is not ported; every
 question goes straight into the loop.
 
@@ -84,10 +83,13 @@ Use it in the web chat by starting the backend with `RAG_CHAT_MODE=langgraph`.
 | Variable | Default | Purpose |
 |---|---|---|
 | `RAG_CHAT_MODE` | (pipeline) | `langgraph` makes `/api/chat` use the agent |
-| `AGENT_MODEL` | `ollama:` + `QWEN_MODEL` | Model as `provider:model`, e.g. `ollama:qwen3:8b`. A cloud provider needs its LangChain package (`langchain-anthropic`, `langchain-openai`) and API key |
+| `AGENT_MODEL` | `ollama:` + `QWEN_MODEL` | Model as `provider:model`, e.g. `ollama:qwen3:8b` or `groq:openai/gpt-oss-120b`. A cloud provider needs its LangChain package (`langchain-groq` is installed) and API key, e.g. `GROQ_API_KEY` |
+
+Settings can go in a `.env` file in the project folder; it is loaded on start
+and ignored by git.
 
 The model must support tool calling. Small local models call tools less
-reliably than RagSale's JSON-decision approach, so expect more `remind` steps
+reliably than the baseline's JSON-decision approach, so expect more `remind` steps
 with `qwen3:8b` than with a larger or hosted model.
 
 ## Roadmap
@@ -102,7 +104,7 @@ open decisions.
 
 ---
 
-# Current baseline (inherited from RagSale)
+# Current baseline
 
 The sections below describe the code as it runs today: a local RAG web app.
 Upload PDFs, then ask questions in the chat; the backend retrieves matching
