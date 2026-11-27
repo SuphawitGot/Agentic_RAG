@@ -16,13 +16,21 @@ this file, so the other PC sees where things stand.
   variables and add `.env.example`
 - **Blockers / notes:** run `uv sync` after pulling (`langchain-groq` and
   `python-dotenv` were added). The Windows PC has no Ollama models yet (the
-  download stalled), so it tests the agent through Groq.
+  download stalled), so it tests the agent through Groq. There are no tests
+  now: `tests/` and `evaluation/` were removed (2026-11-28); new tests come
+  with new code, and answer quality moves to Ragas.
 
 ## Progress log
 
 Newest first. One entry per piece of work: date, PC, what changed, what is
 left.
 
+- **2026-11-28 (PC: DESKTOP-3EVBTDR Windows)** – Removed all tests:
+  `tests/` (99 unit tests), `evaluation/` (benchmark scripts and cases) and
+  `frontend/tests/`. They were written for the baseline, and the evaluation
+  files were built from private company PDFs. Start testing from zero: unit
+  tests for new code, Ragas for answer quality. Earlier commits still contain
+  the old files.
 - **2026-11-28 (PC: DESKTOP-3EVBTDR Windows)** – Added Groq for the agent:
   `langchain-groq`, and `python-dotenv` so `.env` is loaded on start
   (`agentic_rag/__init__.py`). Set `AGENT_MODEL=groq:openai/gpt-oss-120b`
@@ -141,8 +149,8 @@ re-embedding everything.
 - [ ] Choose the embedding model. Requirements: handles English and Thai, fast
       enough to ingest a page within a question's time budget, and runs where
       the backend will be hosted. Compare the current F2LLM (local CPU) with a
-      hosted embedding API on the Thai and English smoke cases in
-      `evaluation/cases/`.
+      hosted embedding API on Thai and English questions. (The benchmark
+      script and cases below were removed on 2026-11-28; rebuild with Ragas.)
   - [x] Benchmark local models: `uv run python -m evaluation.benchmark_embeddings`
         (2026-11-04, pui117 Linux, 4-core CPU, batch size 8):
 
@@ -225,7 +233,11 @@ and asking it again answers straight from the store.
 - [ ] Show the agent's steps and sources in the React UI.
 - [ ] Conversation memory with LangGraph's checkpointer (SQLite locally;
       Postgres or another persistent store in the cloud).
-- [ ] Compare agent and pipeline answers on the evaluation set (`evaluation/`).
+- [ ] Set up [Ragas](https://docs.ragas.io/) with a question set made from
+      public documents only (no company data). Score faithfulness, answer
+      relevancy and context precision/recall.
+- [ ] Compare agent and pipeline answers with Ragas. Mind the Groq quota: the
+      judge model makes calls too.
 
 Done when: you can see each step, click its sources, and ask follow-ups.
 
@@ -236,8 +248,8 @@ Done when: you can see each step, click its sources, and ask follow-ups.
       (`uploads/`) to hosted storage.
 - [ ] Hosted LLM through `AGENT_MODEL`.
 - [ ] Embeddings for the cloud: F2LLM needs about 4 GB of RAM. Benchmark a
-      hosted API (`evaluation.benchmark_embeddings`, key in `.env`) against
-      F2LLM's Phase 1 scores. If switching, re-embed everything into a new
+      hosted API (Ragas context precision/recall, key in `.env`) against
+      F2LLM on the same questions. If switching, re-embed everything into a new
       collection.
 - [ ] Check hybrid search speed: scoped searches load every scoped chunk on
       each query, which is slow over the network.
@@ -258,9 +270,10 @@ Done when: it works from a phone, and only you can use it.
 
 1. `git pull`, then read **Current status** above.
 2. Pick one small step from the current phase.
-3. Write a test first. Agent code uses the scripted fake model, as in
-   `tests/test_agent_graph.py`. Tests create their own data; don't rely on
-   what is in `chroma_db/`, which differs between PCs until Phase 6.
+3. Write a test first in `tests/` (empty since 2026-11-28). Agent code uses a
+   scripted fake model, so tests need no LLM and no quota. Tests create their
+   own data; don't rely on what is in `chroma_db/`, which differs between PCs
+   until Phase 6.
 4. Write the code and run the tests:
    `uv run python -m unittest discover -s tests`
 5. Try it by hand with a real model.

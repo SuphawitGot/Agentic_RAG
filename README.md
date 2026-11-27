@@ -224,13 +224,11 @@ src/agentic_rag/
     project_names.py          # Project name matching in questions
     projects.py               # Project registry (data/projects.sqlite3)
     clarification.py          # Filename-based document-scope rules
-evaluation/                   # Extraction, chunking and embedding evaluations
-tests/                        # Backend unit tests
 ```
 
 These are ignored by Git and stay on the local machine: `chroma_db/` (vectors),
 `uploads/` (uploaded PDFs), `data/` (project assignments) and `output/`
-(evaluation results). Include them in your backups.
+(extraction previews). Include them in your backups.
 
 ## Uploading PDFs
 
@@ -347,27 +345,12 @@ To continue after a clarification, resend the original question with the chosen
 uv run python -m agentic_rag.rag.retrieval "What training materials are available?" --top-k 3
 ```
 
-Evaluation scripts live in `evaluation/`; see [evaluation/README.md](evaluation/README.md).
-For example, to score extraction on a folder of PDFs without touching the database:
-
-```bash
-uv run python -m evaluation.evaluate_documents --pdf-dir "path/to/pdfs" --output-dir output/extraction/layout-improved
-```
-
 ## Tests
 
-```bash
-uv run python -m unittest discover -s tests -v
-```
-
-Frontend tests use Node's built-in test runner. From `frontend/`:
-
-```bash
-node --test tests/documents.test.js
-```
-
-On Windows, a few backend tests that create temporary Chroma/SQLite files or
-assume `/tmp` paths currently fail because of file locking and path handling.
+There are no automated tests right now. The old unit tests and evaluation
+scripts were written for the baseline and used private documents, so they were
+removed. New tests are added as the agent is rebuilt, and answer quality will
+be measured with [Ragas](https://docs.ragas.io/) (see [ROADMAP.md](ROADMAP.md)).
 
 ## Baseline limitations
 
@@ -378,6 +361,6 @@ assume `/tmp` paths currently fail because of file locking and path handling.
   credentials on the backend, and serve the frontend from the same origin or
   configure allowed origins explicitly.
 - Retrieval and answer quality still need evaluation on representative
-  questions; nearest matches are not guaranteed to contain the answer.
+  questions (planned with Ragas); nearest matches are not guaranteed to contain the answer.
 - Thai table reconstruction, OCR confidence filtering and header removal are
   not implemented.

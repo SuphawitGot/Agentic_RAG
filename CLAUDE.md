@@ -32,5 +32,5 @@ user if they haven't already approved pushing.
 ## Commands
 
 - Install: `uv sync`
-- Tests: `uv run python -m unittest discover -s tests`
+- Tests: `uv run python -m unittest discover -s tests` (no tests yet; add them with new code)
 - Agent: `uv run python -m agentic_rag.agent "..."`
